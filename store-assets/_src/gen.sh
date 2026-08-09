@@ -2,33 +2,76 @@
 set -e
 BASE="/Users/vinrwt/Personal_Projects/saanp-seedhi/store-assets"
 RAW="$BASE/_src/raw"
-RESULT_FRAME="__RESULT__"   # filled in with the chosen result frame, e.g. r08
-CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-TPL="$BASE/_src/store-shot.tpl.html"
-mkdir -p "$BASE/phone" "$BASE/tablet10"
-rm -f "$BASE"/phone/*.png "$BASE"/tablet10/*.png
+PHONE_TPL="$BASE/_src/store-shot.tpl.html"
+mkdir -p "$BASE/phone" "$BASE/tablet7" "$BASE/tablet10"
+rm -f "$BASE"/phone/*.png "$BASE"/tablet7/*.png "$BASE"/tablet10/*.png
 
-render() { # src caption name
+render_phone() { # src caption name
   local src="$1" cap="$2" name="$3"
-  local crop="$BASE/_src/crop-$name.png"
-  magick "$src" -crop 1280x2690+0+100 +repage "$crop"
-  local html="$BASE/_src/shot-$name.html"
-  sed -e "s|__CAP__|$cap|" -e "s|__IMG__|file://$crop|" "$TPL" > "$html"
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-    --virtual-time-budget=2000 --user-data-dir="/tmp/cp-$name-p-$$" \
-    --window-size=1080,1920 --screenshot="$BASE/phone/screenshot-$name.png" "file://$html" 2>/dev/null
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-    --virtual-time-budget=2000 --user-data-dir="/tmp/cp-$name-t-$$" \
-    --window-size=1440,2560 --screenshot="$BASE/tablet10/tablet-$name.png" "file://$html" 2>/dev/null
+  cp "$src" "$BASE/phone/screenshot-$name.png"
   echo "rendered $name"
 }
 
-render "$RAW/home.png" "आवाज़ से खेलें साँप-सीढ़ी"              "1-home"
-render "$RAW/g00.png"  "पूरा दृश्य बोर्ड — देखने वाले भी खेलें"    "2-board"
-render "$RAW/g19.png"  "हर चाल हिंदी में बोलकर सुनाई जाती है"      "3-play"
-render "$RAW/g11.png"  "दोस्त चिंटू के साथ मुक़ाबला"              "4-chintu"
+render_tablet() { # src caption name size outdir
+  local src="$1" cap="$2" name="$3" size="$4" outdir="$5" subtitle="$6"
+  local crop="$BASE/_src/crop-$name.png"
+  magick "$src" -crop 1280x2690+0+100 +repage "$crop"
+  local width="${size%,*}"
+  local height="${size#*,}"
+  local shotHeight
+  local titleX
+  local titleY
+  local subtitleX
+  local subtitleY
+  case "$size" in
+    1920,1080)
+      shotHeight=840
+      titleX=1120
+      titleY=190
+      subtitleX=1120
+      subtitleY=285
+      ;;
+    2560,1440)
+      shotHeight=1120
+      titleX=1460
+      titleY=260
+      subtitleX=1460
+      subtitleY=390
+      ;;
+    *)
+      shotHeight=840
+      titleX=$((width / 2))
+      titleY=$((height / 5))
+      subtitleX=$((width / 2))
+      subtitleY=$((height / 5 + 100))
+      ;;
+  esac
+  magick -size "${width}x${height}" xc:'#4e1d91' \
+    -fill white -draw "roundrectangle 96,96 $((width - 96)),$((height - 96)) 40,40" \
+    -fill '#f3efe4' -draw "roundrectangle 106,106 $((width - 106)),$((height - 106)) 34,34" \
+    \( "$crop" -resize x$shotHeight \) -gravity west -geometry +160+0 -composite \
+    -font /System/Library/Fonts/Kohinoor.ttc -fill '#241029' -pointsize 72 -annotate +${titleX}+${titleY} "$cap" \
+    -font /System/Library/Fonts/Kohinoor.ttc -fill '#4b3a57' -pointsize 34 -annotate +${subtitleX}+${subtitleY} "$subtitle" \
+    "$BASE/$outdir/screenshot-$name.png"
+  echo "rendered $outdir/$name"
+}
+
+render_phone "$RAW/home.png" "आवाज़ से खेलें साँप-सीढ़ी" "01-home-voice"
+render_phone "$RAW/g00.png"  "पूरा बोर्ड, पूरी रणनीति" "02-board-overview"
+render_phone "$RAW/g11.png"  "चिंटू के साथ चुनौती" "03-chintu-challenge"
+render_phone "$RAW/g19.png"  "हर चाल हिंदी में सुनाई" "04-hindi-audio"
+
+render_tablet "$RAW/home.png" "आवाज़ से खेलें साँप-सीढ़ी" "01-home-voice" "1920,1080" "tablet7" "सुनिए, सोचिए, और साँप-सीढ़ी की हर चाल को महसूस कीजिए।"
+render_tablet "$RAW/g00.png"  "पूरा बोर्ड, पूरी रणनीति" "02-board-overview" "1920,1080" "tablet7" "बड़े स्क्रीन पर हर साँप और सीढ़ी एक नज़र में।"
+render_tablet "$RAW/g11.png"  "चिंटू के साथ चुनौती" "03-chintu-challenge" "1920,1080" "tablet7" "चिंटू के साथ टक्कर, अब और भी ज़्यादा मज़ेदार।"
+render_tablet "$RAW/g19.png"  "हर चाल हिंदी में सुनाई" "04-hindi-audio" "1920,1080" "tablet7" "आवाज़ के सहारे चालें सुनें और खेल आगे बढ़ाएँ।"
+
+render_tablet "$RAW/home.png" "आवाज़ से खेलें साँप-सीढ़ी" "01-home-voice" "2560,1440" "tablet10" "सुनिए, सोचिए, और साँप-सीढ़ी की हर चाल को महसूस कीजिए।"
+render_tablet "$RAW/g00.png"  "पूरा बोर्ड, पूरी रणनीति" "02-board-overview" "2560,1440" "tablet10" "बड़े स्क्रीन पर हर साँप और सीढ़ी एक नज़र में।"
+render_tablet "$RAW/g11.png"  "चिंटू के साथ चुनौती" "03-chintu-challenge" "2560,1440" "tablet10" "चिंटू के साथ टक्कर, अब और भी ज़्यादा मज़ेदार।"
+render_tablet "$RAW/g19.png"  "हर चाल हिंदी में सुनाई" "04-hindi-audio" "2560,1440" "tablet10" "आवाज़ के सहारे चालें सुनें और खेल आगे बढ़ाएँ।"
 
 echo "=== outputs ==="
-for f in "$BASE"/phone/*.png "$BASE"/tablet10/*.png; do
+for f in "$BASE"/phone/*.png "$BASE"/tablet7/*.png "$BASE"/tablet10/*.png; do
   echo "$(sips -g pixelWidth -g pixelHeight "$f" 2>/dev/null | awk '/pixel/{print $2}' | paste -sd x -)  ${f##*/}"
 done
