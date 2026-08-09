@@ -12,7 +12,19 @@ import * as s from './styles.ts';
 // How long to let the final move's narration + haptic play before moving to the
 // result screen.
 const END_DELAY_MS = 2200;
+const TURN_HANDOFF_BUFFER_MS = 300;
 const diceRollAudio = new Audio(diceRollSound);
+
+function estimateNarrationMs(text: string): number {
+  // Approximate time for Hindi TTS/screen-reader speech so the next turn does
+  // not overwrite the previous live-region message too soon.
+  return Math.min(4200, Math.max(1500, text.length * 52));
+}
+
+function playerTurnPrompt(position: number): string {
+  if (position > 0) return `आप अभी ${position} नंबर पर हैं। पासा फेंकें।`;
+  return 'आप अभी शुरुआत पर हैं। पासा फेंकें।';
+}
 
 function playDiceRollSound(): void {
   try {
@@ -45,45 +57,55 @@ export function GameScreen({ onGameEnd }: { onGameEnd: (status: GameStatus) => v
   const rollButtonRef = useRef<HTMLButtonElement>(null);
   const aiTimer = useRef<number | null>(null);
   const endTimer = useRef<number | null>(null);
+  const turnLock = useRef(false);
 
   useEffect(() => {
     // Focus the primary action so TalkBack lands on it, ready to double-tap.
     rollButtonRef.current?.focus();
+    announce(playerTurnPrompt(0));
     return () => {
       if (aiTimer.current !== null) clearTimeout(aiTimer.current);
       if (endTimer.current !== null) clearTimeout(endTimer.current);
     };
-  }, []);
+  }, [announce]);
 
   function finish(status: GameStatus) {
     // Let the final narration + haptic land, then hand off to the result screen.
     endTimer.current = window.setTimeout(() => onGameEnd(status), END_DELAY_MS);
   }
 
-  function runAiTurn(stateForAi: GameState) {
+  function runAiTurn(stateForAi: GameState, minDelayMs = 0) {
+    const delay = Math.max(getAiTurnDelayMs(), minDelayMs);
     aiTimer.current = window.setTimeout(() => {
       const { newState, event, phrase } = getAiTurnEvent(rollDice(), stateForAi);
       playDiceRollSound();
       playHaptics(event);
       const continues = newState.status === 'playing';
-      announce(narrateAiTurn(event, phrase, continues));
+      announce(narrateAiTurn(event, phrase, continues, newState.playerPosition));
       setGame(newState);
-      if (continues) setBusy(false);
+      if (continues) {
+        setBusy(false);
+        turnLock.current = false;
+      }
       else finish(newState.status);
-    }, getAiTurnDelayMs());
+    }, delay);
   }
 
   function handlePlayerRoll() {
-    if (busy || game.status !== 'playing' || game.currentTurn !== 'player') return;
+    if (turnLock.current || busy || game.status !== 'playing' || game.currentTurn !== 'player') return;
+    turnLock.current = true;
     setBusy(true);
 
     const { newState, event } = takeTurn(game, rollDice());
     playDiceRollSound();
     playHaptics(event);
-    announce(narratePlayerTurn(event));
+    const playerNarration = narratePlayerTurn(event);
+    announce(playerNarration);
     setGame(newState);
 
-    if (newState.status === 'playing') runAiTurn(newState);
+    if (newState.status === 'playing') {
+      runAiTurn(newState, estimateNarrationMs(playerNarration) + TURN_HANDOFF_BUFFER_MS);
+    }
     else finish(newState.status);
   }
 

@@ -29,7 +29,12 @@ export function narratePlayerTurn(event: TurnEvent): string {
 }
 
 /** Narration for the AI's turn: factual move first, then Chintu's spoken line. */
-export function narrateAiTurn(event: TurnEvent, phrase: string, handOverToPlayer: boolean): string {
+export function narrateAiTurn(
+  event: TurnEvent,
+  phrase: string,
+  handOverToPlayer: boolean,
+  playerPositionForPrompt?: number,
+): string {
   const parts: string[] = [];
   if (event.won) {
     parts.push(`${AI_HINDI} ने ${event.diceRoll} का अंक फेंका, और उसकी गोटी सौ पर पहुँच गई।`);
@@ -41,7 +46,13 @@ export function narrateAiTurn(event: TurnEvent, phrase: string, handOverToPlayer
   if (clause) parts.push(clause);
   parts.push(`अब ${AI_HINDI} की गोटी ${event.finalPosition} पर है।`);
   parts.push(`चिंटू बोला, ${phrase}`);
-  if (handOverToPlayer) parts.push('अब आपकी बारी।');
+  if (handOverToPlayer) {
+    if (typeof playerPositionForPrompt === 'number' && playerPositionForPrompt > 0) {
+      parts.push(`आप अभी ${playerPositionForPrompt} नंबर पर हैं। पासा फेंकें।`);
+    } else {
+      parts.push('अब आपकी बारी। पासा फेंकें।');
+    }
+  }
   return parts.join(' ');
 }
 
