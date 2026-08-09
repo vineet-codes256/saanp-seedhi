@@ -11,14 +11,14 @@ export const screen: CSSProperties = {
   maxWidth: 440,
   minHeight: '100svh',
   margin: '0 auto',
-  padding: '24px 20px 40px',
+  padding: '16px 16px 28px',
   display: 'flex',
   flexDirection: 'column',
-  gap: 16,
+  gap: 10,
   textAlign: 'center',
 };
 
-export const title: CSSProperties = { margin: '8px 0 0' };
+export const title: CSSProperties = { margin: '4px 0 0' };
 
 export const subtle: CSSProperties = {
   color: 'var(--text)',
@@ -28,26 +28,26 @@ export const subtle: CSSProperties = {
 
 /** The assertive status/narration region. */
 export const liveRegion: CSSProperties = {
-  minHeight: '3.5em',
-  fontSize: 18,
-  lineHeight: 1.5,
+  minHeight: '3em',
+  fontSize: 16,
+  lineHeight: 1.45,
   color: 'var(--text-h)',
   background: 'var(--code-bg)',
   borderRadius: 10,
-  padding: '14px 16px',
+  padding: '10px 12px',
   margin: 0,
 };
 
 /** Non-live board state, for sighted players. */
 export const scoreLine: CSSProperties = {
-  fontSize: 22,
+  fontSize: 18,
   fontWeight: 600,
   color: 'var(--text-h)',
   margin: 0,
 };
 
 export const turnLine: CSSProperties = {
-  fontSize: 16,
+  fontSize: 14,
   color: 'var(--text)',
   margin: 0,
 };
@@ -64,12 +64,12 @@ export const primaryButton: CSSProperties = {
   border: '1px solid var(--accent-border)',
   background: 'var(--accent)',
   color: '#fff',
-  fontSize: 24,
+  fontSize: 20,
   fontWeight: 600,
   lineHeight: 1.25,
-  minHeight: 76,
+  minHeight: 64,
   borderRadius: 14,
-  padding: '18px 24px',
+  padding: '14px 20px',
   marginTop: 'auto',
   cursor: 'pointer',
 };

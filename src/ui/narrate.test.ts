@@ -15,9 +15,9 @@ const event: TurnEvent = {
   won: false,
 };
 
-test('narrateAiTurn removes the old Chintu persona and keeps the turn handoff', () => {
+test('narrateAiTurn restores the Chintu cue and keeps the turn handoff', () => {
   const result = narrateAiTurn(event, 'unused phrase', true);
-  assert.equal(result.includes('चिंटू'), false);
-  assert.equal(result.includes('unused phrase'), false);
+  assert.ok(result.includes('चिंटू बोला'));
+  assert.ok(result.includes('unused phrase'));
   assert.ok(result.includes('अब आपकी बारी'));
 });

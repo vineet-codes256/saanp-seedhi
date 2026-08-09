@@ -150,7 +150,7 @@ export function Board({ playerPosition, aiPosition }: { playerPosition: number; 
   }
 
   return (
-    <div aria-hidden="true" style={{ width: '100%', maxWidth: 360, margin: '0 auto' }}>
+    <div aria-hidden="true" style={{ width: '100%', maxWidth: 320, margin: '0 auto' }}>
       <div style={{ position: 'relative', width: '100%', aspectRatio: '1 / 1' }}>
         <div
           style={{
@@ -192,9 +192,9 @@ export function Board({ playerPosition, aiPosition }: { playerPosition: number; 
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'center',
-          gap: '4px 14px',
-          marginTop: 10,
-          fontSize: 14,
+          gap: '4px 12px',
+          marginTop: 8,
+          fontSize: 13,
           color: 'var(--text)',
         }}
       >

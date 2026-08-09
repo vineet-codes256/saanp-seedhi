@@ -107,9 +107,7 @@ export function GameScreen({ onGameEnd }: { onGameEnd: (status: GameStatus) => v
       <p lang="hi" style={s.scoreLine}>
         आप: {game.playerPosition} · {AI_HINDI}: {game.aiPosition}
       </p>
-      <p lang="hi" style={s.turnLine}>
-        {yourTurn ? 'आपकी बारी' : `${AI_HINDI} सोच रहा है…`}
-      </p>
+      <p lang="hi" style={s.turnLine}>{yourTurn ? '' : `${AI_HINDI} सोच रहा है…`}</p>
 
       <button
         ref={rollButtonRef}
