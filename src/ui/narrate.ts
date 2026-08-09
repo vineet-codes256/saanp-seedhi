@@ -7,8 +7,8 @@
 
 import type { GameStatus, TurnEvent } from '../game/types.ts';
 
-/** The opponent's name written in Devanagari (AI_NAME is the Latin form). */
-export const AI_HINDI = 'चिंटू';
+/** The opponent's label written in Devanagari for the UI and spoken narration. */
+export const AI_HINDI = 'एआई';
 
 function transportClause(event: TurnEvent): string {
   if (event.transport === 'snake') return 'अरे, साँप ने काट लिया!';
@@ -29,21 +29,19 @@ export function narratePlayerTurn(event: TurnEvent): string {
 }
 
 /**
- * Narration for the AI's turn: the factual move followed by Chintu's personality
- * line. `handOverToPlayer` appends a cue that it's the player's turn again.
+ * Narration for the AI's turn: keep it factual and neutral so the system voice
+ * feels like the single voice of the game.
  */
-export function narrateAiTurn(event: TurnEvent, phrase: string, handOverToPlayer: boolean): string {
+export function narrateAiTurn(event: TurnEvent, _phrase: string, handOverToPlayer: boolean): string {
   const parts: string[] = [];
   if (event.won) {
     parts.push(`${AI_HINDI} ने ${event.diceRoll} का अंक फेंका, और उसकी गोटी सौ पर पहुँच गई।`);
-    parts.push(phrase);
     return parts.join(' ');
   }
   parts.push(`${AI_HINDI} ने ${event.diceRoll} का अंक फेंका।`);
   const clause = transportClause(event);
   if (clause) parts.push(clause);
   parts.push(`अब ${AI_HINDI} की गोटी ${event.finalPosition} पर है।`);
-  parts.push(phrase);
   if (handOverToPlayer) parts.push('अब आपकी बारी।');
   return parts.join(' ');
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import diceRollSound from '../dice_1sec.mp3';
 import { createInitialState, rollDice, takeTurn } from '../game/engine.ts';
 import type { GameState, GameStatus, TurnEvent } from '../game/types.ts';
 import { getAiTurnDelayMs, getAiTurnEvent } from '../ai/opponent.ts';
@@ -11,6 +12,17 @@ import * as s from './styles.ts';
 // How long to let the final move's narration + haptic play before moving to the
 // result screen.
 const END_DELAY_MS = 2200;
+const diceRollAudio = new Audio(diceRollSound);
+
+function playDiceRollSound(): void {
+  try {
+    diceRollAudio.pause();
+    diceRollAudio.currentTime = 0;
+    void diceRollAudio.play();
+  } catch {
+    // Ignore autoplay restrictions or unsupported playback.
+  }
+}
 
 /** One clear haptic per turn, chosen by the most salient outcome. */
 function playHaptics(event: TurnEvent): void {
@@ -51,6 +63,7 @@ export function GameScreen({ onGameEnd }: { onGameEnd: (status: GameStatus) => v
   function runAiTurn(stateForAi: GameState) {
     aiTimer.current = window.setTimeout(() => {
       const { newState, event, phrase } = getAiTurnEvent(rollDice(), stateForAi);
+      playDiceRollSound();
       playHaptics(event);
       const continues = newState.status === 'playing';
       announce(narrateAiTurn(event, phrase, continues));
@@ -65,6 +78,7 @@ export function GameScreen({ onGameEnd }: { onGameEnd: (status: GameStatus) => v
     setBusy(true);
 
     const { newState, event } = takeTurn(game, rollDice());
+    playDiceRollSound();
     playHaptics(event);
     announce(narratePlayerTurn(event));
     setGame(newState);

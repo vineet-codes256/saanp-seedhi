@@ -1,19 +1,16 @@
-// The AI opponent for Mokshapatam — "Chintu", a warm, playful friendly rival.
+// The AI opponent for Mokshapatam. The game no longer uses a personality voice;
+// it speaks the turn facts neutrally so the system voice feels like the single
+// voice of the game.
 //
-// Chintu speaks in the first person in Hindi (Devanagari). The lines are flavour
-// on top of the factual move announcement the game speaks from the engine's
-// TurnEvent — they give the opponent a personality rather than a robotic voice.
-//
-// This module owns two policies: which phrase Chintu says for a given move, and
-// how long the game should pause before Chintu acts (so turns don't feel
-// instant). It does NOT schedule anything or touch the UI — the game loop wires
-// the delay and applies the returned state.
+// This module still owns the AI turn timing and the light turn-aware phrasing
+// helpers, but the UI now ignores the phrase output in favour of a direct,
+// factual narration.
 
 import { takeTurn } from '../game/engine.ts';
 import type { GameState, TurnEvent } from '../game/types.ts';
 
-/** The opponent's name, for attribution in the UI/audio ("Chintu ..."). */
-export const AI_NAME = 'Chintu';
+/** The opponent's label for the UI and logs. */
+export const AI_NAME = 'एआई';
 
 /** Lead (AI position minus player position) at which Chintu comments on it. */
 const LEAD_THRESHOLD = 20;
